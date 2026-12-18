@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -16,6 +17,16 @@ NOW = "2026-12-18T00:00:00Z"
 def console_blocks(text: str) -> List[str]:
     parts = text.split("```console\n")
     return [part.split("```")[0] for part in parts[1:]]
+
+
+def ensure_example_modes() -> None:
+    """Checked-in key fixtures are documented as 0644; git checkout applies the umask."""
+
+    for name in ("root/keys/bundle.pem", "root/keys/weak-rsa.pem"):
+        try:
+            os.chmod(str(ROOT / "examples" / name), 0o644)
+        except OSError:
+            pass
 
 
 def run(*args: str, expect: int) -> str:
@@ -96,6 +107,7 @@ def _closest(blocks: List[str], wanted: str) -> str:
 
 
 def main() -> int:
+    ensure_example_modes()
     documented = console_blocks(README.read_text(encoding="utf-8"))
     expected = expected_blocks()
     failures = 0

@@ -55,8 +55,12 @@ class ExampleScanTests(unittest.TestCase):
         by_name = {os.path.basename(key.path): key for key in inventory.private_keys}
         self.assertTrue(by_name["bundle.pem"].exposed)
         self.assertFalse(by_name["weak-rsa.pem"].exposed)
-        self.assertEqual(by_name["bundle.pem"].mode, "0644")
-        self.assertEqual(by_name["weak-rsa.pem"].mode, "0644")
+        for name in ("bundle.pem", "weak-rsa.pem"):
+            mode = "{:04o}".format(
+                stat.S_IMODE((ROOT / "examples/root/keys" / name).stat().st_mode)
+            )
+            self.assertEqual(by_name[name].mode, mode)
+            self.assertNotEqual(by_name[name].mode, "0600")
 
 
 class CollectFilesTests(TempDirTestCase):

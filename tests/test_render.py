@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import stat
 import unittest
 
 from keyrot.analyze import analyze
@@ -82,7 +83,10 @@ class InventoryRenderTests(unittest.TestCase):
         self.assertIn("sans=", render_inventory(example_inventory("clean")))
         self.assertIn('options=from="*"', text)
         self.assertIn('options=permitopen="*"', text)
-        self.assertIn("encrypted=no mode=0644", text)
+        mode = "{:04o}".format(
+            stat.S_IMODE((ROOT / "examples/root/keys/bundle.pem").stat().st_mode)
+        )
+        self.assertIn("encrypted=no mode={}".format(mode), text)
         self.assertIn("type=EC PRIVATE KEY algorithm=EC prime256v1 (256 bits)", text)
         self.assertEqual(len(text.splitlines()), 23)
 
@@ -335,7 +339,10 @@ class JsonRenderTests(unittest.TestCase):
         )
         exposed = [key for key in data["private_keys"] if key["pem_type"] == "EC PRIVATE KEY"][0]
         self.assertTrue(exposed["exposed"])
-        self.assertEqual(exposed["mode"], "0644")
+        mode = "{:04o}".format(
+            stat.S_IMODE((ROOT / "examples/root/keys" / "bundle.pem").stat().st_mode)
+        )
+        self.assertEqual(exposed["mode"], mode)
         self.assertFalse(exposed["encrypted"])
         json.dumps(data)
 

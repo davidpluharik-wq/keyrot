@@ -96,7 +96,10 @@ class DemoGeneratorTests(unittest.TestCase):
     def test_root_private_key_modes_are_intentionally_loose(self):
         for name in ("root/keys/bundle.pem", "root/keys/weak-rsa.pem"):
             mode = stat.S_IMODE((EXAMPLES / name).stat().st_mode)
-            self.assertEqual(mode, 0o644, name)
+            # Git only stores 0644/0755, so checkout applies the umask; the fixture
+            # is loose as long as group or other bits are set.
+            self.assertTrue(mode & 0o077, name)
+            self.assertFalse(mode & 0o111, name)
 
     def test_generator_writes_and_checks_temporary_directory(self):
         with tempfile.TemporaryDirectory(prefix="keyrot-demo-test-") as tmp:

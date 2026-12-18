@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import stat
 import unittest
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 from keyrot.analyze import analyze, build_plan, dangerous_options, describe_key, evaluate
 from keyrot.discovery import scan_paths
@@ -189,13 +191,14 @@ class ExampleAnalysisTests(unittest.TestCase):
             by_code["cert-weak-signature"][0].message,
             "certificate uses weak signature algorithm sha1WithRSAEncryption",
         )
-        self.assertEqual(
-            [f.message for f in by_code["private-key-permissions"]],
-            [
-                "private key file mode 0644 grants group or other access; use 0600",
-                "private key file mode 0644 grants group or other access; use 0600",
-            ],
-        )
+        permissions = by_code["private-key-permissions"]
+        self.assertEqual(len(permissions), 2)
+        for finding in permissions:
+            mode = "{:04o}".format(stat.S_IMODE(Path(finding.path).stat().st_mode))
+            self.assertEqual(
+                finding.message,
+                "private key file mode {} grants group or other access; use 0600".format(mode),
+            )
         self.assertEqual(
             by_code["private-key-exposed"][0].message,
             "private key is stored in a shared file; keep it in a dedicated 0600 file",
