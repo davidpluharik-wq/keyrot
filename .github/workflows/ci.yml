@@ -1,0 +1,107 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.11", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install package
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e .
+      - name: Unit tests
+        run: python -m unittest discover -s tests -t . -v
+      - name: CLI smoke test
+        run: |
+          keyrot --version
+          NOW=2026-12-18T00:00:00Z
+          keyrot --now "$NOW" inventory examples/clean > /dev/null
+          keyrot --now "$NOW" --json inventory examples/root > /dev/null
+          keyrot --now "$NOW" check examples/clean > /dev/null
+          keyrot --now "$NOW" --json check examples/clean > /dev/null
+          keyrot --now "$NOW" plan examples/clean > /dev/null
+          keyrot --now "$NOW" --json plan examples/root > /dev/null
+          keyrot --now "$NOW" stats examples/clean > /dev/null
+          keyrot --now "$NOW" --json stats examples/root > /dev/null
+          if keyrot --now "$NOW" check examples/root > /dev/null 2>&1; then
+            echo "expected examples/root to report findings and exit 1" >&2
+            exit 1
+          else
+            test $? -eq 1
+          fi
+          if keyrot --now "$NOW" --json check examples/root > /dev/null 2>&1; then
+            echo "expected JSON check on examples/root to exit 1" >&2
+            exit 1
+          else
+            test $? -eq 1
+          fi
+          if keyrot --now "$NOW" inventory examples/missing > /dev/null 2>&1; then
+            echo "expected missing path to exit 2" >&2
+            exit 1
+          else
+            test $? -eq 2
+          fi
+          if keyrot --now "$NOW" check README.md > /dev/null 2>&1; then
+            echo "expected non-key file to exit 2" >&2
+            exit 1
+          else
+            test $? -eq 2
+          fi
+          if keyrot --now "$NOW" check examples/clean --warn-days -1 > /dev/null 2>&1; then
+            echo "expected negative --warn-days to exit 2" >&2
+            exit 1
+          else
+            test $? -eq 2
+          fi
+          if keyrot > /dev/null 2>&1; then
+            echo "expected missing command to exit 2" >&2
+            exit 1
+          else
+            test $? -eq 2
+          fi
+
+  docs:
+    name: readme and demo drift
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install package
+        run: python -m pip install -e .
+      - name: Examples are reproducible
+        run: python tools/make_demo.py --check
+      - name: Check console output
+        run: python scripts/check_readme.py
+
+  lint:
+    name: lint
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install ruff
+        run: python -m pip install "ruff==0.17.7"
+      - name: Check
+        run: |
+          ruff check .
+          ruff format --check .

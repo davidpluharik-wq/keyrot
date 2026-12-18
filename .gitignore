@@ -1,0 +1,43 @@
+# byte-compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+*.whl
+
+# environments
+.venv/
+venv/
+env/
+
+# tooling caches
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# editors and OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# local secrets and build output
+.env
+.env.*
+*.pem
+*.key
+*.elf
+*.map
+
+# deterministic example fixtures are checked in on purpose
+!examples/clean/certs/*.pem
+!examples/root/certs/*.pem
+!examples/root/keys/*.pem
+!examples/root/broken/*.pem

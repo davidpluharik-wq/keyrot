@@ -1,0 +1,21 @@
+include LICENSE
+include README.md
+include CHANGELOG.md
+include keyrot/py.typed
+include examples/clean/certs/leaf-ec.pem
+include examples/clean/certs/leaf-rsa.pem
+include examples/clean/ssh/authorized_keys
+include examples/root/broken/malformed.pem
+include examples/root/certs/expired.pem
+include examples/root/certs/expiring.pem
+include examples/root/certs/not-yet-valid.pem
+include examples/root/certs/weak-key.pem
+include examples/root/certs/weak-signature.pem
+include examples/root/keys/bundle.pem
+include examples/root/keys/weak-rsa.pem
+include examples/root/ssh/authorized_keys
+include examples/root/ssh/deploy/authorized_keys
+include examples/root/ssh/ops/authorized_keys
+recursive-include tests *.py
+recursive-include scripts *.py
+recursive-include tools *.py
