@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import contextlib
 import io
+import os
 import subprocess
 import sys
 import tempfile
@@ -15,6 +16,19 @@ from typing import Any, Dict, Iterable, List, Mapping, Optional, Tuple
 ROOT = Path(__file__).resolve().parent.parent
 NOW = "2026-12-18T00:00:00Z"
 RFC3339_NOW = "2026-12-18T00:00:00+00:00"
+
+
+def ensure_example_modes() -> None:
+    """Git checkout applies the umask; fixtures are documented as loose 0644 keys."""
+
+    for name in ("root/keys/bundle.pem", "root/keys/weak-rsa.pem"):
+        try:
+            os.chmod(str(ROOT / "examples" / name), 0o644)
+        except OSError:
+            pass
+
+
+ensure_example_modes()
 
 
 def run_tool(*args: str, timeout: float = 25.0) -> subprocess.CompletedProcess:
