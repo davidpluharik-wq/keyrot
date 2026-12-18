@@ -1,5 +1,7 @@
 # keyrot
 
+[![CI](https://github.com/davidpluharik-wq/keyrot/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/davidpluharik-wq/keyrot/actions/workflows/ci.yml)
+
 Offline SSH and TLS key inventory and rotation planner. `keyrot` scans a
 directory tree of certificates, `authorized_keys` files and private keys,
 reports deterministic findings and turns them into a prioritized rotation plan.
